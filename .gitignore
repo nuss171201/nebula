@@ -17,3 +17,6 @@ Vendor/
 
 # Generated test media
 TestMedia/
+
+# The watch party server's secrets on the server (see Server/deploy/.env.example)
+Server/deploy/.env

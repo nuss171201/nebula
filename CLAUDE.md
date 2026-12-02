@@ -615,6 +615,15 @@ StreamPlayer ─┬─ web address ───────────────
   user's second MacBook, found by a session run there: a record for the app that was never set to
   allow. The user's line is also behind carrier-grade NAT (router address 100.114.x.x), so a server
   on this Mac can never serve friends elsewhere; that needs a hosted server and a TURN relay.
+- **Hosting the party server and a TURN relay is prepared, not deployed** (2 Dec 2026, branch
+  `party-server-hosting`): `Server/deploy/` runs `signal.ts` and coturn with Docker Compose on the
+  owner's EC2 server (the Lavanya site's, behind its Caddy) at `https://party.shivammehta.dev/`, which
+  is now `PARTY_SERVER_URL`. The README there lists what only the owner can do (DNS record, security
+  group, the Caddy block, which must also be committed in the Lavanya repo) and how to check it
+  (`Server/deploy/check.ts`), and the relay's caps and kill switch ("Abuse and limits"; coturn's
+  `max-bps` is in bytes per second). Tested on this Mac only: the compose file in Docker, Caddy reaching the
+  party service by its alias, coturn relaying UDP and TCP with the server's credentials and refusing
+  private peers. Until it is deployed, a build from here starts parties at a server that does not answer.
 - The version is 0.1.4 (build 5) from here (0.1.1 was the first with the local-network check, 0.1.3 the first with the party log and check page, 0.1.4 the first with the Settings tabs rebuilt), so that two Macs can be told to have the same build.
 - **Accounts** (decided by the user, 22 Nov 2026: a hosted Supabase project): `AccountClient` speaks
   Supabase's sign-in REST interface directly (sign up, log in, refresh, log out, password reset; no
@@ -745,8 +754,8 @@ PartyCenter (AppUI) ─ PartySession ─┬─ PartyCore            pure: what t
 | user | Developer ID and notarisation | `package.sh` is ready for both but neither has run: the keychain holds an Apple Development identity only. A Developer ID needs the paid Apple Developer Program; the user decides. Until then a disk image from here opens on another Mac only after its owner allows it by hand. |
 | user | Update feed | Where the appcast is hosted, and making the Sparkle key pair (it lives in the user's keychain), are the user's to do; see the README. |
 | user | The app's own licence | None chosen; the README says all rights are reserved until one is. |
-| user | Party server | Someone has to run `Server/signal.ts` where it can be reached over https, and put its address in `PARTY_SERVER_URL` or Settings. Not deployed anywhere: creating an account at a host is the user's to do. One instance only (rooms are in memory); a host that runs several copies of a program would split rooms. |
-| user | Relay for people who cannot connect directly | With STUN alone, some pairs of networks (carrier-grade NAT on mobile and many home connections in India, company networks) will not connect. A TURN relay fixes that and costs money or a server: coturn on a small machine (`TURN_URLS`, `TURN_SECRET`), or a hosted one. Not set up; nothing has been tried between two real networks. |
+| user | Party server | Someone has to run `Server/signal.ts` where it can be reached over https, and put its address in `PARTY_SERVER_URL` or Settings. Prepared for the owner's EC2 server in `Server/deploy/` (`https://party.shivammehta.dev/`); deploying it is the owner's to do. One instance only (rooms are in memory); a host that runs several copies of a program would split rooms. |
+| user | Relay for people who cannot connect directly | With STUN alone, some pairs of networks (carrier-grade NAT on mobile and many home connections in India, company networks) will not connect. A TURN relay fixes that and costs money or a server: coturn on a small machine (`TURN_URLS`, `TURN_SECRET`), or a hosted one. Prepared with the party server in `Server/deploy/`, not deployed; nothing has been tried between two real networks. |
 | user | Public STUN servers | The server's default list names Cloudflare's and Google's public STUN servers, which learn the address of everyone who joins a party. Change `ICE_SERVERS` to use others or your own. |
 | done | Notices for what WebRTC contains | Collected, on the user's go-ahead to fetch from Google's repositories (`*.googlesource.com`): see "Stage 10 contents". |
 | later | WebRTC from source | The framework is stasel/WebRTC's build of Google's source (one maintainer, like MPVKit), pinned by checksum. Building it here means Google's tools, about 20 GB of source and hours; the user chose the prebuilt one. |
