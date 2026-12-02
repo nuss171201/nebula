@@ -16,10 +16,11 @@ UPDATE_FEED_URL =
 UPDATE_PUBLIC_KEY =
 
 // Watch parties. The address of the signalling server (Server/signal.ts, run by whoever builds
-// the app) that new parties are started at. Empty, as here, the app comes with none: people can
-// name one in Settings, and can always join with an invitation link, which carries its own.
+// the app) that new parties are started at: here the one hosted on the owner's server (see
+// Server/deploy/README.md). Empty, the app comes with none: people can name one in Settings, and
+// can always join with an invitation link, which carries its own.
 // Must be https; written like the feed address above:  https:/$()/party.example.com
-PARTY_SERVER_URL =
+PARTY_SERVER_URL = https:/$()/party.shivammehta.dev/
 
 // Accounts. The address and the public ("anon") key of the sign-in service: a Supabase project
 // (Project Settings > API). Both empty, as here, the app has no accounts and says so in
