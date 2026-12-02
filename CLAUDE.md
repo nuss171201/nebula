@@ -623,7 +623,12 @@ StreamPlayer ─┬─ web address ───────────────
   (`Server/deploy/check.ts`), and the relay's caps and kill switch ("Abuse and limits"; coturn's
   `max-bps` is in bytes per second). Tested on this Mac only: the compose file in Docker, Caddy reaching the
   party service by its alias, coturn relaying UDP and TCP with the server's credentials and refusing
-  private peers. Until it is deployed, a build from here starts parties at a server that does not answer.
+  private peers. **Deployed 2 Dec 2026** (DNS A record `party` and the three security-group rules added
+  in the owner's Vercel and AWS accounts, files in `~/nebula` on the server, the Caddy block appended to
+  `~/app/deploy/Caddyfile`, which is not yet committed in the Lavanya repo). Checked from this Mac over
+  the internet: https healthz, a room joined over wss with a TURN credential, and coturn relaying UDP and
+  TCP between two allocations with no loss (about 58 ms). A party between two Macs on different networks
+  has still not been tried.
 - The version is 0.1.4 (build 5) from here (0.1.1 was the first with the local-network check, 0.1.3 the first with the party log and check page, 0.1.4 the first with the Settings tabs rebuilt), so that two Macs can be told to have the same build.
 - **Accounts** (decided by the user, 22 Nov 2026: a hosted Supabase project): `AccountClient` speaks
   Supabase's sign-in REST interface directly (sign up, log in, refresh, log out, password reset; no
