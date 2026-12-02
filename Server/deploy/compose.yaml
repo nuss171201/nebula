@@ -1,0 +1,76 @@
+# The watch party's signalling server and TURN relay, on the server that already runs the Lavanya
+# site. Run from this folder on the server: `docker compose up -d`. See README.md next to it.
+#
+# party   Server/signal.ts in Deno. Reached at https://party.shivammehta.dev through the Lavanya
+#         site's Caddy, which it shares a Docker network with; on the host only at 127.0.0.1:8787.
+# coturn  The relay for people whose networks will not let them connect directly. Host networking,
+#         because a relay hands out one UDP port per connection and Docker's port mapping of a range
+#         is slow and hides the address coturn has to advertise.
+#
+# Secrets come from .env next to this file (copy .env.example; never commit .env).
+name: nebula-party
+
+services:
+  party:
+    image: denoland/deno:2.9.8
+    restart: unless-stopped
+    command: ["run", "--allow-net", "--allow-env", "/srv/signal.ts"]
+    environment:
+      PORT: "8787"
+      HOST: "0.0.0.0"
+      # Both transports: UDP is what normally works; TCP on 3478 gets through networks that block UDP.
+      # `TURN_URLS=` (empty) in .env stops handing out the relay: see "Abuse and limits" in README.md.
+      TURN_URLS: "${TURN_URLS-turn:${TURN_HOST:-party.shivammehta.dev}:3478?transport=udp,turn:${TURN_HOST:-party.shivammehta.dev}:3478?transport=tcp}"
+      TURN_SECRET: ${TURN_SECRET:?set TURN_SECRET in .env}
+      TURN_TTL_HOURS: ${TURN_TTL_HOURS:-6}
+      DENO_DIR: /tmp/deno
+      DENO_NO_UPDATE_CHECK: "1"
+    volumes:
+      - ../signal.ts:/srv/signal.ts:ro
+    ports:
+      - "127.0.0.1:8787:8787"   # for checks on the server itself; Caddy goes over the shared network
+    user: "1993:1993"           # the image's own unprivileged "deno" user
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:8787/healthz'); if (!r.ok) Deno.exit(1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: &logging
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+    networks:
+      lavanya:
+        aliases: [nebula-party]   # the name the Caddyfile's reverse_proxy uses
+
+  coturn:
+    image: coturn/coturn:4.9
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+    # The parts that differ per server, or are secret, come from .env; the rest is turnserver.conf.
+    command:
+      - -c
+      - /etc/coturn/turnserver.conf
+      - --static-auth-secret=${TURN_SECRET:?set TURN_SECRET in .env}
+      - --realm=${TURN_HOST:-party.shivammehta.dev}
+      # Public address / the instance's private address: EC2 maps one to the other.
+      - --external-ip=${TURN_PUBLIC_IP:-13.51.119.135}/${TURN_PRIVATE_IP:?set TURN_PRIVATE_IP in .env}
+      # turnserver.conf denies every private range; this lets two people who are both relayed
+      # reach each other's relay ports, which EC2 delivers to the private address.
+      - --allowed-peer-ip=${TURN_PRIVATE_IP:?set TURN_PRIVATE_IP in .env}
+    mem_limit: 256m
+    logging: *logging
+
+networks:
+  # The Lavanya site's Compose network (project "lavanya"), where its Caddy is. The site must be up
+  # first: `docker compose up` here fails while that network does not exist.
+  lavanya:
+    external: true
+    name: lavanya_default

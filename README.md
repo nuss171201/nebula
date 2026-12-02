@@ -133,7 +133,8 @@ with neither, the app can still join a party from a link, which names its own se
 the apps which helper servers to use for finding a path to each other (two public STUN servers unless you
 say otherwise). On some networks, mobile and company ones especially, no direct path exists, and two
 people then connect only if you also run a relay (a TURN server such as coturn) and name it in
-`TURN_URLS` and `TURN_SECRET`.
+`TURN_URLS` and `TURN_SECRET`. `Server/deploy/` runs both on one server with Docker Compose; its README
+has the steps.
 
 ### Where things are kept
 
@@ -197,7 +198,7 @@ Packages/
   PlayerKit      libmpv wrapper, player model and views, key bindings, config file parsing
   WatchParty     watch parties: sync logic, invitations, signalling client, WebRTC connections
   AppUI          every screen and its view model
-Server/     the watch party's signalling server (one file, runs with Deno)
+Server/     the watch party's signalling server (one file, runs with Deno); deploy/ hosts it with a TURN relay
 Config/     build settings, default add-ons, pinned third-party versions and hashes
 Scripts/    CI, framework builds, packaging, measuring
 ```
