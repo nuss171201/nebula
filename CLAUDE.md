@@ -629,7 +629,7 @@ StreamPlayer ─┬─ web address ───────────────
   the internet: https healthz, a room joined over wss with a TURN credential, and coturn relaying UDP and
   TCP between two allocations with no loss (about 58 ms). A party between two Macs on different networks
   has still not been tried.
-- The version is 0.1.4 (build 5) from here (0.1.1 was the first with the local-network check, 0.1.3 the first with the party log and check page, 0.1.4 the first with the Settings tabs rebuilt), so that two Macs can be told to have the same build.
+- The version is 0.1.5 (build 6) from here (0.1.1 was the first with the local-network check, 0.1.3 the first with the party log and check page, 0.1.4 the first with the Settings tabs rebuilt, 0.1.5 the first that starts parties at party.shivammehta.dev), so that two Macs can be told to have the same build.
 - **Accounts** (decided by the user, 22 Nov 2026: a hosted Supabase project): `AccountClient` speaks
   Supabase's sign-in REST interface directly (sign up, log in, refresh, log out, password reset; no
   SDK), `AccountCenter` is the model, and the session lives in the keychain (`KeychainSessionStore`),
